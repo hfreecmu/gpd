@@ -77,7 +77,7 @@ class GraspDetector {
    * \return list of grasps
    */
   std::vector<std::unique_ptr<candidate::Hand>> detectGrasps(
-      const util::Cloud &cloud);
+      const util::Cloud &cloud, const std::string &output_pose_path = "");
 
   /**
    * \brief Preprocess the point cloud.
@@ -210,6 +210,7 @@ class GraspDetector {
   bool plot_valid_grasps_;         ///< if valid grasps are plotted
   bool plot_clustered_grasps_;     ///< if clustered grasps are plotted
   bool plot_selected_grasps_;      ///< if selected grasps are plotted
+  bool save_grasps_; 
 
   // filtering parameters
   bool cluster_grasps_;  ///< if grasps are clustered

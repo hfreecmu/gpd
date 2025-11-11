@@ -30,6 +30,8 @@ GraspDetector::GraspDetector(const std::string &config_filename) {
       config_file.getValueOfKey<bool>("plot_clustered_grasps", false);
   plot_selected_grasps_ =
       config_file.getValueOfKey<bool>("plot_selected_grasps", false);
+  save_grasps_ =
+      config_file.getValueOfKey<bool>("save_grasps", false);
   printf("============ PLOTTING ========================\n");
   printf("plot_normals: %s\n", plot_normals_ ? "true" : "false");
   printf("plot_samples %s\n", plot_samples_ ? "true" : "false");
@@ -190,7 +192,8 @@ GraspDetector::GraspDetector(const std::string &config_filename) {
 }
 
 std::vector<std::unique_ptr<candidate::Hand>> GraspDetector::detectGrasps(
-    const util::Cloud &cloud) {
+    const util::Cloud &cloud,
+    const std::string &output_pose_path) {
   double t0_total = omp_get_wtime();
   std::vector<std::unique_ptr<candidate::Hand>> hands_out;
 
@@ -322,6 +325,16 @@ std::vector<std::unique_ptr<candidate::Hand>> GraspDetector::detectGrasps(
   if (plot_selected_grasps_) {
     plotter_->plotFingers3D(clusters, cloud.getCloudOriginal(),
                             "Selected Grasps", hand_geom, false);
+  }
+
+  if ((save_grasps_) && (output_pose_path != "")) {
+    std::ofstream file(output_pose_path);
+    for (int i = 0; i < clusters.size(); i++) {
+      Eigen::Vector3d pos = clusters[i]->getPosition();
+      Eigen::Quaterniond q(clusters[i]->getOrientation());
+      file << pos[0] << "," << pos[1] << "," << pos[2] << "," << q.w() << "," << q.x() << "," << q.y() << "," << q.z() << "," << clusters[i]->getScore() << "," << clusters[i]->getGraspWidth() << "\n";
+    }
+    file.close();
   }
 
   return clusters;

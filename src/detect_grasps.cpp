@@ -19,7 +19,7 @@ bool checkFileExists(const std::string &file_name) {
 
 int DoMain(int argc, char *argv[]) {
   // Read arguments from command line.
-  if (argc < 3) {
+  if (argc < 4) {
     std::cout << "Error: Not enough input arguments!\n\n";
     std::cout << "Usage: detect_grasps CONFIG_FILE PCD_FILE [NORMALS_FILE]\n\n";
     std::cout << "Detect grasp poses for a point cloud, PCD_FILE (*.pcd), "
@@ -59,12 +59,14 @@ int DoMain(int argc, char *argv[]) {
   }
 
   // Load surface normals from file.
-  if (argc > 3) {
-    std::string normals_filename = argv[3];
+  if (argc > 4) {
+    std::string normals_filename = argv[4];
     cloud.setNormalsFromFile(normals_filename);
     std::cout << "Loaded surface normals from file: " << normals_filename
               << "\n";
   }
+
+  std::string output_pose_path = argv[3];
 
   GraspDetector detector(config_filename);
 
@@ -80,7 +82,7 @@ int DoMain(int argc, char *argv[]) {
   }
 
   // Detect grasp poses.
-  detector.detectGrasps(cloud);
+  detector.detectGrasps(cloud, output_pose_path);
 
   return 0;
 }
